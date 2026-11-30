@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>moviepix Phase 4, explained</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single reading column (760px) where every claim is followed by its drawing; figures are cards on a quiet ground. */
+:root {
+  --ground: #f4f6f3; --paper: #ffffff; --ink: #16201d; --muted: #5a6662; --faint: #a9b2ae; --line: #dde2dd; --grid: #eef1ee;
+  --m32: #3b6fb6; --m32-soft: #e6eef9; --m64: #0e8a74; --m64-soft: #e0f2ee; --cost: #c2622a; --cost-soft: #fbece2;
+  --you: #6a4bb0; --you-soft: #efeaf8; --good: #1f7a3a; --bad: #a3261b; --check: #edf0ec;
+  --display: "Pixelify Sans", "Space Grotesk", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #121614; --paper: #1a201d; --ink: #e8ede9; --muted: #a2ada8; --faint: #56615c; --line: #2f3833; --grid: #232a26;
+  --m32: #6a94e8; --m32-soft: #1d2a40; --m64: #2e9e86; --m64-soft: #15342d; --cost: #d97a3c; --cost-soft: #3a2518;
+  --you: #ab94ec; --you-soft: #2a2340; --good: #6fcf8a; --bad: #f08a7e; --check: #252c28; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --ground: #121614; --paper: #1a201d; --ink: #e8ede9; --muted: #a2ada8; --faint: #56615c; --line: #2f3833; --grid: #232a26;
+  --m32: #6a94e8; --m32-soft: #1d2a40; --m64: #2e9e86; --m64-soft: #15342d; --cost: #d97a3c; --cost-soft: #3a2518;
+  --you: #ab94ec; --you-soft: #2a2340; --good: #6fcf8a; --bad: #f08a7e; --check: #252c28; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font: 16.5px/1.65 var(--body); margin: 0; }
+.wrap { max-width: 820px; margin: 0 auto; padding-block: 44px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font: 700 clamp(34px, 6.4vw, 54px)/1.05 var(--display); letter-spacing: 0.4px; }
+h2 { font: 700 clamp(23px, 3.6vw, 28px)/1.2 var(--display); letter-spacing: 0.3px; }
+h3 { font: 600 16px/1.4 var(--body); }
+p { margin: 0; max-width: 66ch; }
+section { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--m64); }
+.lede { font-size: 18.5px; color: var(--muted); }
+.muted { color: var(--muted); }
+code { font-family: var(--mono); font-size: 0.86em; }
+b.k32 { color: var(--m32); } b.k64 { color: var(--m64); } b.kc { color: var(--cost); }
+figure { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 12px; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 70ch; }
+.scroll { overflow-x: auto; }
+svg { display: block; max-width: 100%; height: auto; font-family: var(--body); }
+svg text { fill: currentColor; }
+svg .t-muted { fill: var(--muted); }
+svg .t-mono { font-family: var(--mono); }
+svg .s-line { stroke: var(--line); }
+svg .s-ink { stroke: currentColor; }
+svg .f-paper { fill: var(--paper); }
+svg .f-check { fill: var(--check); }
+svg .f-32 { fill: var(--m32); } svg .f-32s { fill: var(--m32-soft); } svg .s-32 { stroke: var(--m32); }
+svg .f-64 { fill: var(--m64); } svg .f-64s { fill: var(--m64-soft); } svg .s-64 { stroke: var(--m64); }
+svg .f-c { fill: var(--cost); } svg .f-cs { fill: var(--cost-soft); } svg .s-c { stroke: var(--cost); }
+svg .f-you { fill: var(--you-soft); } svg .s-you { stroke: var(--you); }
+svg .t-32 { fill: var(--m32); } svg .t-64 { fill: var(--m64); } svg .t-c { fill: var(--cost); } svg .t-you { fill: var(--you); }
+svg .t-good { fill: var(--good); } svg .t-bad { fill: var(--bad); }
+svg .grid { stroke: var(--grid); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 600 12.5px/1 var(--mono); padding: 7px 10px; border-radius: 6px; background: var(--paper); border: 1px solid var(--line); }
+.strip { overflow-x: auto; background-color: var(--paper);
+  background-image: conic-gradient(var(--check) 25%, transparent 0 50%, var(--check) 0 75%, transparent 0); background-size: 12px 12px;
+  border-radius: 6px; padding: 8px; }
+.strip img { display: block; image-rendering: pixelated; max-width: none; height: 92px; width: auto; }
+.pair { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px 14px; align-items: center; }
+.pair .lab { font: 600 12px/1.35 var(--mono); color: var(--muted); }
+.pair .lab b { display: block; font-size: 13px; }
+.pixgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; align-items: start; }
+.pixgrid canvas { width: 100%; max-width: 320px; height: auto; image-rendering: pixelated; border-radius: 6px; display: block; }
+.big { font: 700 34px/1 var(--mono); letter-spacing: -1px; }
+.stat { display: flex; flex-direction: column; gap: 6px; }
+.stat .lab { font-size: 14px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.decide { display: grid; gap: 10px; }
+.decide div { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 13px 16px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 12px; }
+.decide .id { grid-row: span 2; font: 700 14px/1 var(--mono); color: var(--m64); background: var(--m64-soft); border-radius: 6px; padding: 8px 0; text-align: center; align-self: start; }
+.decide span { color: var(--muted); font-size: 14.5px; }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--paper); font: 500 12.5px/1.4 var(--body); padding: 6px 9px; border-radius: 6px; max-width: 260px; opacity: 0; transition: opacity .1s; }
+footer { font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+@media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div class="eyebrow">moviepix · Phase 4 · explained with pictures</div>
+  <h1>Why a second, bigger model, and how we'll know it works</h1>
+  <p class="lede">This page explains the Phase 4 plan in drawings and graphs, in the order you need them. The numbers are real: measured on this Mac on 30 Nov 2026, or taken from earlier runs. Nothing has been trained for Phase 4 yet.</p>
+  <div class="chips"><span class="chip">10 min read</span><span class="chip">Draft for your decision</span><span class="chip">Full text: docs/research/phase4-design.md</span></div>
+</header>
+
+<!-- 1 -->
+<section aria-labelledby="h1x">
+  <div class="eyebrow">1 · The whole idea</div>
+  <h2 id="h1x">Today big sprites get shrunk. Phase 4 gives them their own model.</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Two paths for a 38 pixel sprite. Today: shrink to 19 pixels, the 32 pixel model animates it, the frames are small and lose detail. Phase 4: the sprite goes to a 64 pixel model at its own size and keeps its detail.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="ar32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="f-32"/></marker>
+        <marker id="ar64" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="f-64"/></marker>
+      </defs>
+      <text x="190" y="24" class="t-muted" font-size="12" font-weight="600" letter-spacing="1.2">TODAY</text>
+      <text x="190" y="190" class="t-muted" font-size="12" font-weight="600" letter-spacing="1.2">PHASE 4</text>
+      <!-- sprite -->
+      <rect x="20" y="96" width="92" height="92" rx="8" class="f-check"/>
+      <text x="66" y="208" text-anchor="middle" font-size="12.5" font-weight="600">your sprite</text>
+      <text x="66" y="224" text-anchor="middle" font-size="11.5" class="t-muted">38 px tall</text>
+      <image x="36" y="100" width="60" height="84" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB4CAYAAAANHffOAAADd0lEQVR4nO2dsW/TQBjFbYTEgNSBCUQrgYSqJvwDIJQyscDekS1LlD8nytItY3dYmGgVwT9AjCIkkJKKTh0qMTCZzf4a5Tjbd/H7fPd+k9W6d1ae3tN3n3PXJCGEEEIIiZE0CYu8a5/FHcSkpIQCgEkDi5GCk6NHiY2z77/hnxEdAIYCRBxBuY8Y2TUbMeX986IDwFAAMHdRsaMhXhxj00sc0QFgKEBkEdQ5TkRUVly41YIOAEMBIoggL72dUKEDwFCACHpBXV987bRHRAeAoQBgKAAYCgCGAoAJqhd05tCrqVuhvTp4UFzPV9eN29R0ABgKENNCzGThx/fveYmX1adprQc7eDNqHEeXf/4W1/PVtfwVI6hLUIAIqqDUFkeXZjtbo2b/2fPGDybHMcXRrqEDwFAAMCoWYnND7JiqGpfYcRlHRqUv6AAwFCCyb0fndaLmxVt7ZbJefrbes3/42nrP14/2imij/2MaiguxLkEBwKiogkyxI2PBhSrjyHkbLND4Ur6rUIDIIsjaF1qbqponx+UgaTlM/tNeBckYyXMx7a/zrfOuf3zbOo5L29kEHQCGAoBRVwUph9tUQ4MCgNFyWEdue9tlqkyqtJSr/K28Z2PxxcM6QoYCgNESQbXiSHL88l1i4/zLh60/R8WOhA4AQwHAaIwgaxz5AhU7EjoADAUAk2qOnfcPy8ebXfnfcP+f8VkFxQIFAJNqjp3BXnvnfFzcYOKIDgBDAcCoeyM2cIid4bK8Pj1sPu/sKmkNOgAMBQCj4uzo05pxUaWS8VVByVjjS/kAoQBg1FVBFw4xIhdQg7325nWBDgBDAWI9vt5U+cwcYkT2keqeF2uaVz7ncMnj64ODAoBRVwW54BJfKOgAMBQgpuPr5X6u9Gm5e92lepHsoqckY23j+b1URHQAGAoQaxVkiiMNmGJnF9ABYCgAGNULseHtt1FBQgeAoQBgVBxZlhgO8ZhOy00Zi8XC+8P0+/3iejQybtao8syNoQPAUICIzwtqHBemOJpMJsX1eDy2jlMRfjs6ZCgAGNULMZc4Mt2vDToADAUAQwHAUAAwFACMlm2q2v4HPXfKxwIFAKN6Idbr9Wrdn2WZl79tEzoADAUAozqCGkRHUb1kWZY3jaM2oQPAUAAwFAAMBQBDAcBo7AXV7QulLY7jHToADAVIsPwDumjtqPoXfdAAAAAASUVORK5CYII="/>
+      <!-- today path -->
+      <path d="M112 128 C150 128 150 58 186 58" fill="none" class="s-32" stroke-width="2" marker-end="url(#ar32)"/>
+      <rect x="190" y="36" width="118" height="44" rx="8" class="f-32s"/>
+      <text x="249" y="56" text-anchor="middle" font-size="12.5" font-weight="600">shrink 2x</text>
+      <text x="249" y="71" text-anchor="middle" font-size="11" class="t-muted">to 19 px</text>
+      <line x1="308" y1="58" x2="352" y2="58" class="s-32" stroke-width="2" marker-end="url(#ar32)"/>
+      <rect x="356" y="36" width="128" height="44" rx="8" class="f-32"/>
+      <text x="420" y="56" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#fff">E1b · 32 px</text>
+      <text x="420" y="71" text-anchor="middle" font-size="11" style="fill:#fff" opacity=".9">today's model</text>
+      <line x1="484" y1="58" x2="528" y2="58" class="s-32" stroke-width="2" marker-end="url(#ar32)"/>
+      <rect x="532" y="22" width="208" height="72" rx="8" class="f-check"/>
+      <image x="540" y="30" width="192" height="56" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfAAAAB4CAYAAAANOKDnAAAEmElEQVR42u3dsYpUVxwG8G/C1hZbZSELLoi46wsEJFpZJA+wsUoRsBnmEfQRrDJMs11KX8EqER/BnWURFDayqSwCFmJxfYF7B46549x7z+9XDuOwnDMff87hm+sssFnTx4ec3jloff35xXXXP5lZeuTjuvSj5KYi31kCADDAAQADHAAwwAHAAAcAdmWm1Vldq7MpWa+heX5xPdN6lg+5iV91yIcTOADEFToAYIADAAY4ABjgAEBqbKFrde7A6Z2DZsxf2IpatvJh3f16Qz6cwAEgrtABAAMcADDAAcAABwBSawtdqzNamvZDPuJXGn4tIB+95sMJHADiCh0AMMABAAMcAAxwAGBX9rL9VudU166p5JncRZ798bTo/YcP50Xfm/cfP01qP+Qjo2hr97VPXZ9/9WLVSz663Dvcb3391dWHyMd48+EEDgBxhQ4AGOAAgAEOAAY4ABDPQs+oWp1dbehXVx8G3bK9d7jf9NFG7VrfH27dLfsCHj3opYW+4e+v+lnP8tHPfpS2uPvKR5dff35U9X7IhxM4AMQVOgBggAMABjgAGOAAQOpsoWt1ZlCtzq717VK67v+8ed36+o+/tLc6338e5HdZPirNRwp/jbHt3HR59PuTKn6lIR9O4AAQV+gAgAEOABjgAGCAAwCps4Uerc6MoYXeV0szN++3v/7u76J9Onw4n00sg/IxAlcvVk3R+hZ+30ttyEcVv9KQDydwAIgrdADAAAcADHAAMMABgEy+hR6tzoy27dlXO720vTnBtrl8VLRP2XLr2brLhxM4AMQVOgBggAMABjgAGOAAQGpsoUerM1Nsp3etY+n7rbt8yId1lw8ncACIK3QAwAAHAAxwADDAAYBooUerc7DObqcZ0t/z+DL2ST4Gv+5nt4f1Rz6+tE815cMJHADiCh0AMMABAAMcAAxwACAVttAH1eqsvfX82/ez1v346UajZSsf1edjaL/SePlf+7L/+W8jHxXlwwkcAOIKHQAwwAEAAxwADHAAILW10IfW6kw97dumo4WeXbTQN7RptZ7lQ27kRj6cwAEgrtABAAMcADDAAcAABwBSZwt9UM+sjWdyN4Vtz520NJu3f7V/YY8ezDzTWT7kZlT/74V8bCkfTuAAEFfoAIABDgAY4ABggAMAqa2FnvJn32ZgbeiqnwG9WCx6+fDlcllLm1Y+JtiG7vIN8lHF/wkgH07gABBX6ACAAQ4AGOAAYIADANFC/z922HquugW6Wq2K9u/8/Lzo809OTlpfn8/nWrbyMdp89JWDLvIhH07gABBX6ACAAQ4AGOAAYIADAJl4Cz0jaT3X/szhlLRAV6tVL/uxXC5nYigfU7NYLBotdPnYdj6cwAEgrtABAAMcADDAAcAABwCihZ6vaj1vaP95pvMW9+P4+Lj1zev12jrKB/IkH1roAIABDgAGOABggAMABjgARAs9o2tpdr2/i7ZnutaxsY7yYV93s38b9sO6y4cTOADEFToAYIADAAY4ABjgAMDO7GWiTfr1el3a9tTqLGu7NtZRPtjuflh3+XACB4C4QgcADHAAwAAHAAMcABiiL4lOQqibrliVAAAAAElFTkSuQmCC"/>
+      <text x="636" y="112" text-anchor="middle" font-size="12" class="t-bad" font-weight="600">small frames, face gone</text>
+      <!-- phase 4 path -->
+      <path d="M112 156 C150 156 150 226 186 226" fill="none" class="s-64" stroke-width="2" marker-end="url(#ar64)"/>
+      <rect x="190" y="204" width="118" height="44" rx="8" class="f-64s"/>
+      <text x="249" y="224" text-anchor="middle" font-size="12.5" font-weight="600">keep size</text>
+      <text x="249" y="239" text-anchor="middle" font-size="11" class="t-muted">feet on (32, 61)</text>
+      <line x1="308" y1="226" x2="352" y2="226" class="s-64" stroke-width="2" marker-end="url(#ar64)"/>
+      <rect x="356" y="204" width="128" height="44" rx="8" class="f-64"/>
+      <text x="420" y="224" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#fff">new · 64 px</text>
+      <text x="420" y="239" text-anchor="middle" font-size="11" style="fill:#fff" opacity=".9">Phase 4 model</text>
+      <line x1="484" y1="226" x2="528" y2="226" class="s-64" stroke-width="2" marker-end="url(#ar64)"/>
+      <rect x="532" y="190" width="208" height="72" rx="8" class="f-check"/>
+      <image x="540" y="198" width="192" height="56" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated" href="data:image/png;base64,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"/>
+      <text x="636" y="280" text-anchor="middle" font-size="12" class="t-good" font-weight="600">full-size frames, detail kept</text>
+    </svg>
+    </div>
+    <figcaption>The frames on the right are the real Lexlom walk drawn by the artist. The goal is for the 64 px model's output to look like the bottom row, where today's path can only produce something like the top row. Small sprites keep using E1b exactly as now.</figcaption>
+  </figure>
+</section>
+
+<!-- 2 -->
+<section aria-labelledby="h2x">
+  <div class="eyebrow">2 · How moviepix animates</div>
+  <h2 id="h2x">Every pixel of a new frame copies a pixel from your sprite</h2>
+  <p>The model doesn't paint colours. For each pixel of each frame it makes one of three choices: leave it empty, copy the colour of some pixel of your sprite, or, rarely, paint a new colour for a part that was hidden in the standing pose. That is why the output keeps your exact palette, and why the copy step dominates the cost later on.</p>
+  <figure>
+    <div class="scroll"><svg id="copyfig" viewBox="0 0 760 270" role="img" aria-label="A frame pixel on the leg copies its colour from a pixel of the reference sprite. Other pixels choose empty or a new colour."></svg></div>
+    <figcaption>Left: your sprite (the reference), drawn as a pixel grid. Right: one frame being made. Each arrow is one pixel's choice: it points to the sprite pixel whose colour it takes. The model makes this choice for all 1,024 pixels of a 32 px frame, or all 4,096 at 64 px, for every frame at once.</figcaption>
+  </figure>
+</section>
+
+<!-- 3 -->
+<section aria-labelledby="h3x">
+  <div class="eyebrow">3 · What shrinking costs</div>
+  <h2 id="h3x">Half size loses the face first</h2>
+  <p>Three public-domain villagers from the Lexlom pack walking down, at their own size and after the same 2x shrink that made our 32 px dataset. Both are shown at the same height so you can compare detail.</p>
+  <figure>
+    <div class="pair"><div class="lab"><b>Own size</b>38 px</div><div class="strip"><img alt="Villager 1 at its own size" src="data:image/png;base64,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"></div></div>
+    <div class="pair"><div class="lab"><b>Shrunk 2x</b>what E1b gets</div><div class="strip"><img alt="Villager 1 shrunk" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfAAAAB4CAYAAAANOKDnAAAEmElEQVR42u3dsYpUVxwG8G/C1hZbZSELLoi46wsEJFpZJA+wsUoRsBnmEfQRrDJMs11KX8EqER/BnWURFDayqSwCFmJxfYF7B46549x7z+9XDuOwnDMff87hm+sssFnTx4ec3jloff35xXXXP5lZeuTjuvSj5KYi31kCADDAAQADHAAwwAHAAAcAdmWm1Vldq7MpWa+heX5xPdN6lg+5iV91yIcTOADEFToAYIADAAY4ABjgAEBqbKFrde7A6Z2DZsxf2IpatvJh3f16Qz6cwAEgrtABAAMcADDAAcAABwBSawtdqzNamvZDPuJXGn4tIB+95sMJHADiCh0AMMABAAMcAAxwAGBX9rL9VudU166p5JncRZ798bTo/YcP50Xfm/cfP01qP+Qjo2hr97VPXZ9/9WLVSz663Dvcb3391dWHyMd48+EEDgBxhQ4AGOAAgAEOAAY4ABDPQs+oWp1dbehXVx8G3bK9d7jf9NFG7VrfH27dLfsCHj3opYW+4e+v+lnP8tHPfpS2uPvKR5dff35U9X7IhxM4AMQVOgBggAMABjgAGOAAQOpsoWt1ZlCtzq717VK67v+8ed36+o+/tLc6338e5HdZPirNRwp/jbHt3HR59PuTKn6lIR9O4AAQV+gAgAEOABjgAGCAAwCps4Uerc6MoYXeV0szN++3v/7u76J9Onw4n00sg/IxAlcvVk3R+hZ+30ttyEcVv9KQDydwAIgrdADAAAcADHAAMMABgEy+hR6tzoy27dlXO720vTnBtrl8VLRP2XLr2brLhxM4AMQVOgBggAMABjgAGOAAQGpsoUerM1Nsp3etY+n7rbt8yId1lw8ncACIK3QAwAAHAAxwADDAAYBooUerc7DObqcZ0t/z+DL2ST4Gv+5nt4f1Rz6+tE815cMJHADiCh0AMMABAAMcAAxwACAVttAH1eqsvfX82/ez1v346UajZSsf1edjaL/SePlf+7L/+W8jHxXlwwkcAOIKHQAwwAEAAxwADHAAILW10IfW6kw97dumo4WeXbTQN7RptZ7lQ27kRj6cwAEgrtABAAMcADDAAcAABwBSZwt9UM+sjWdyN4Vtz520NJu3f7V/YY8ezDzTWT7kZlT/74V8bCkfTuAAEFfoAIABDgAY4ABggAMAqa2FnvJn32ZgbeiqnwG9WCx6+fDlcllLm1Y+JtiG7vIN8lHF/wkgH07gABBX6ACAAQ4AGOAAYIADANFC/z922HquugW6Wq2K9u/8/Lzo809OTlpfn8/nWrbyMdp89JWDLvIhH07gABBX6ACAAQ4AGOAAYIADAJl4Cz0jaT3X/szhlLRAV6tVL/uxXC5nYigfU7NYLBotdPnYdj6cwAEgrtABAAMcADDAAcAABwCihZ6vaj1vaP95pvMW9+P4+Lj1zev12jrKB/IkH1roAIABDgAGOABggAMABjgARAs9o2tpdr2/i7ZnutaxsY7yYV93s38b9sO6y4cTOADEFToAYIADAAY4ABjgAMDO7GWiTfr1el3a9tTqLGu7NtZRPtjuflh3+XACB4C4QgcADHAAwAAHAAMcABiiL4lOQqibrliVAAAAAElFTkSuQmCC"></div></div>
+    <div class="pair"><div class="lab"><b>Own size</b>36 px</div><div class="strip"><img alt="Villager 2 at its own size" src="data:image/png;base64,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"></div></div>
+    <div class="pair"><div class="lab"><b>Shrunk 2x</b></div><div class="strip"><img alt="Villager 2 shrunk" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfAAAAByCAYAAACso4OBAAAEXklEQVR42u3coW4UURgF4LOkjqRPAA0kuFaiVtAiSBBgSBDguwKL6wPgsBXFgyBBk9QUxCpk60hKWp6gCXp5gZlNZjPTmbnzfXKzwHJn/57cm9M7C6y3qnrx46t2/vL33zKzxJTm46vqudlgPuqYG3LHEgCAAAcABDgAIMABQIADAH2ZaT1zG+vuOZmPaJu3OR/a6ebDDhwA4ggdABDgAIAABwABDgBkii10rWfr7jmZj2iba6ebDztwAIgjdABAgAMAAhwABDgAMC5b0Xpe2zKdSvv211X16493Mor2acbbsjUf4/h+jWJe47cxJjUfduAAEEfoAIAABwAEOAAIcAAgBbfQo/U8fF9+NXv9+vS4lX/3/rN3la+/eTztwTQf43gefc3H1JkPO3AAiCN0AECAAwACHAAEOADQr9lY7hbuq/Vc1zIt7e7tuv//568/evmQb1/vT/p5mA/zYT7Mhx04AMQROgAgwAEAAQ4AAhwAiBZ6tDoH7Pr0uPI53Xu0W/0HHjypfv3Pz1Y+z9/fF2l4N7TWs/no7HnUtZhr56OphvO0Zj6K+rlkPuzAASCO0AEAAQ4ACHAAEOAAQCbbQo/Wc4prp9dp2sq17uYj2um165v6O7knMQfmww4cAOIIHQAQ4ACAAAcAAQ4ARAs9Ws8ppX1b++bLZncRzx7uW3fzUdx8tDgH1t182IEDQByhAwACHAAQ4AAgwAGAaKFH6zkFtM3bsrdzt/L186t/npP5GPy6b/D9neLPdPNhBw4ACHAAEOAAgAAHAAQ4AEQLPVrP0d482N3u9MN8+PS98vX5fD6V52Q+BrTuy+Wy8s1Hh887/TBnFzda6ObDDhwA4ggdABDgAIAABwABDgAMztZYPmjXree6lul8Pl9Nue1Z17rs2pq2OeZjMN/Hrtd9gHetm48BzYcdOADEEToAIMABAAEOAAIcAEjBLfRB3S2chi3TNe3ClHSH8PXpceWb7z97lz5anavLH5Wvzx7ux93b5uPWH1LN9/Hpi5ed/rt1bfM181rabwWYDztwAIgjdABAgAMAAhwABDgAMECzW2hvrtpoE3fdej67uGmrDV1U2zPN7/4d/Xf2ltvN5qPA+Uh7d2mbD/NhBw4AcYQOAAhwAECAA4AABwAyuRZ6WmpvttXS1Pbs9i7ips7PzytfXywWU1l38zHi53RyclL55r29vXR5x/bUf/6YDztwAIgjdABAgAMAAhwABDgA0K+tDKzpvlwuW7mT293bw6Jtbj5KfE6LxaKXdnr8ppT5sAMHgDhCBwAEOAAgwAFAgAMAKfsu9HR59/YGd9Bq2bbwPA52tyvffHZxY33NBw3v8N5gnqy7+bADB4A4QgcABDgAIMABQIADACn5LvRWHB0+TxutzjobtKeJtrL5oOH3fWVpzIcdOADEEToAIMABAAEOAAhwAIhmcHq9Q7hp23PNncNa0u08J+toPjBP5sMOHAAQ4AAgwAEAAQ4ACHAAKNl/EYzQCTFh3skAAAAASUVORK5CYII="></div></div>
+    <figcaption>Eyes, shirt buttons and the dark outline merge or vanish. A model can't animate detail it never sees, so no amount of training on the 32 px side brings it back.</figcaption>
+  </figure>
+</section>
+
+<!-- 4 -->
+<section aria-labelledby="h4x">
+  <div class="eyebrow">4 · Decision D1 · Routing</div>
+  <h2 id="h4x">Pick the model by the sprite's height</h2>
+  <p>Every art pack we have, placed on one ruler. Anything up to about 30 px tall fits the 32 px canvas and stays on <b class="k32">E1b</b>. Taller sprites go to the <b class="k64">64 px model</b>. The 16–23 px sprites that broke the old 64 px models never reach it.</p>
+  <figure>
+    <div class="scroll"><svg id="ruler" viewBox="0 0 760 420" role="img" aria-label="Sprite heights by pack on a 0 to 64 pixel ruler. Ninja, Antifarea, Puny, Knight and Ranger are 13 to 23 pixels and go to the 32 pixel model. Foozle 28 to 33 and Lexlom 29 to 40 straddle the 30 pixel line. Robocelot about 34, Bumblebee 44 and LPC 45 to 60 go to the 64 pixel model."></svg></div>
+    <div class="legend"><span><i style="background:var(--m32)"></i>goes to E1b (32 px)</span><span><i style="background:var(--m64)"></i>goes to the 64 px model</span><span><i style="border:1.5px dashed var(--muted)"></i>final test, not looked at yet</span></div>
+    <figcaption>Bars show each pack's smallest to tallest standing sprite, measured today. The exact rule is "fits the 32 px canvas at its own size, walk included", which is why Lexlom and Foozle split: their shorter characters stay on E1b. Lexlom shows 26 of its 32 characters; the other 6 are cut by a sheet-reading bug found while making this page (section 8). Hover a bar for numbers.</figcaption>
+  </figure>
+</section>
+
+<!-- 5 -->
+<section aria-labelledby="h5x">
+  <div class="eyebrow">5 · Will the 64 px model handle them?</div>
+  <h2 id="h5x">Training already shows it these sizes</h2>
+  <p>LPC characters at 64 px are 45–60 px tall. On a quarter of training examples, E1b's gentle augmentation shrinks the character to ×0.75 or ×0.625. So the model also trains on 28–45 px bodies, which covers the 31–62 px sprites routing sends it. No new augmentation is needed.</p>
+  <figure>
+    <div class="scroll"><svg id="hist" viewBox="0 0 760 300" role="img" aria-label="Histogram of LPC character heights at 64 pixels, median 49, with shaded bands showing the heights produced by the 0.625 and 0.75 size augmentation, 28 to 45 pixels, and the routed range 31 to 62 pixels."></svg></div>
+    <figcaption>Bars: the standing height of all 615 LPC validation characters at 64 px (median 49). Shaded bands: the heights the size augmentation produces from them. Bottom bracket: the sprites routing sends to the 64 px model.</figcaption>
+  </figure>
+</section>
+
+<!-- 6 -->
+<section aria-labelledby="h6x">
+  <div class="eyebrow">6 · Speed</div>
+  <h2 id="h6x">At 64 px, most of the time goes to empty pixels</h2>
+  <p>Remember the copy arrows from section 2. The exported model gives every frame pixel all 4,096 canvas pixels as candidates, including the empty ones it can never copy from. A real sprite only has a few hundred drawn pixels.</p>
+  <figure>
+    <div class="pixgrid">
+      <div class="stat"><canvas id="allc" width="320" height="320" aria-label="64 by 64 grid, all 4096 cells marked as copy candidates"></canvas><div class="big kc" style="color:var(--cost)">4,096</div><div class="lab">candidates per pixel in the Phase 3 export: the whole canvas</div></div>
+      <div class="stat"><canvas id="opq" width="320" height="320" aria-label="The same grid with only the sprite's 555 drawn pixels marked"></canvas><div class="big" style="color:var(--m64)">555</div><div class="lab">candidates if we pass only the drawn pixels of this villager (an LPC character has ~1,070)</div></div>
+    </div>
+    <figcaption>The villager from section 3, placed on the 64 px canvas with its feet on row 61. Left: what the exported model compares against today. Right: what it needs to compare against. The answer is identical either way, because empty pixels always score zero.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll"><svg id="speed" viewBox="0 0 760 300" role="img" aria-label="Time for 8 frames: 32 pixel E1b 32 milliseconds; 64 pixel Phase 3 export 237 milliseconds; same with 2 threads 318; drawn pixels only 108; browser estimate 250 to 400. Target 200."></svg></div>
+    <div class="legend"><span><i style="background:var(--m32)"></i>today's 32 px model</span><span><i style="background:var(--cost)"></i>64 px, today's export</span><span><i style="background:var(--m64)"></i>64 px, drawn pixels only</span><span><i style="border:1.5px dashed var(--m64)"></i>estimate, not measured</span></div>
+    <figcaption>Milliseconds to make 8 frames, native onnxruntime on this Mac's CPU, median of 5 runs. The drawn-pixels version is a throwaway prototype: on 64 validation examples its frames were identical to the full export. The browser bar is an estimate, because WASM was 2–4x slower than native at 32 px.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll"><svg id="profile" viewBox="0 0 760 120" role="img" aria-label="Where the 237 milliseconds go: copy step 80 percent, convolutions 16 percent, other 4 percent."></svg></div>
+    <figcaption>Where the 237 ms go, from onnxruntime's profiler. The copy step (blocking out empty pixels, two matrix multiplies, softmax) is 80%. The two U-Nets that understand the sprite are only 16%.</figcaption>
+  </figure>
+</section>
+
+<!-- 7 -->
+<section aria-labelledby="h7x">
+  <div class="eyebrow">7 · Decisions D2 and D3 · The run</div>
+  <h2 id="h7x">One night, building on 64 px training we already have</h2>
+  <p>A 64 px example has 4x the pixels of a 32 px one, so training is about 6x slower: about 5 examples a second against E1b's 30. Starting from scratch, one night would give the new model a quarter of E1b's practice. Starting from the existing 64 px model keeps the 208,000 examples it has already seen.</p>
+  <figure>
+    <div class="scroll"><svg id="budget" viewBox="0 0 760 230" role="img" aria-label="Training examples seen: E1b at 32 pixels 640 thousand. 64 pixel model: 144 thousand first run plus 64 thousand warm run plus about 128 thousand planned Phase 4 night, 336 thousand in total."></svg></div>
+    <figcaption>Examples each model has trained on. The planned night adds E1b's recipe: gentle style augmentation, short walks, the alpha head and self-conditioning. The existing 64 px model never had style augmentation, which at 32 px is what fixed silhouettes in other art styles (Ninja IoU 0.70 → 0.88).</figcaption>
+  </figure>
+</section>
+
+<!-- 8 -->
+<section aria-labelledby="h8x">
+  <div class="eyebrow">8 · Decisions D4 and D5 · How we'll judge it</div>
+  <h2 id="h8x">Race the new model against what users get today</h2>
+  <p>We take big sprites the model has never seen (Lexlom, Foozle and Bumblebee, 32 designs, at their own size) and send each one down both paths. Both outputs are compared with the artist's real frames at 64 px.</p>
+  <figure>
+    <div class="scroll"><svg id="judge" viewBox="0 0 760 300" role="img" aria-label="The test: a big sprite goes down path A, shrink then E1b then scale up 2x, and path B, the 64 pixel model. Both are compared with the artist's real walk frames for detail and motion."></svg></div>
+    <p style="font-size:14.5px;border-left:3px solid var(--cost);padding-left:12px">Found while making this page: the Lexlom sheet shifts its grid by half a cell after the 9th character of each row, and our pack reader assumed one grid. Six characters (lexlom-9 to 14) came out cut in half. E3 trained on them (6 of 63 characters; its verdict doesn't change). Step 1 fixes the reader before this test set is built.</p>
+    <figcaption>The marks get frozen before training, as in Phase 2. <b class="k64">Detail</b> (exact pixels): path B must win, with the 95% interval above zero. <b class="k64">Motion</b> (motion F1): path B may be at most 0.03 worse. <b>LPC accuracy</b> may drop at most 0.01 against the existing 64 px model. If a result lands within 0.05 of a mark, a second seed decides, because one seed alone can move a pack's score by about 0.04.</figcaption>
+  </figure>
+</section>
+
+<!-- 9 -->
+<section aria-labelledby="h9x">
+  <div class="eyebrow">9 · The plan</div>
+  <h2 id="h9x">What runs when, and how hard your Mac works</h2>
+  <figure>
+    <div class="scroll"><svg id="plan" viewBox="0 0 760 330" role="img" aria-label="Plan: step 1 CPU about 2 hours; step 2 GPU 20 to 30 minutes; you freeze the marks; step 3 overnight GPU about 8 hours; step 4 a second night only if needed; step 5 CPU and browser about 2 hours."></svg></div>
+    <div class="legend"><span><i style="background:var(--m32)"></i>CPU, light</span><span><i style="background:var(--cost)"></i>GPU, short</span><span><i style="background:var(--m64)"></i>GPU, overnight</span><span><i style="background:var(--you)"></i>your decision</span></div>
+    <figcaption>Bar length is the time each step takes, on a broken scale: the nights are drawn shorter than they are. Nothing in steps 2–4 starts without your go.</figcaption>
+  </figure>
+</section>
+
+<!-- 10 -->
+<section aria-labelledby="h10x">
+  <div class="eyebrow">10 · After the night</div>
+  <h2 id="h10x">Every result has a next step</h2>
+  <figure>
+    <div class="scroll"><svg id="tree" viewBox="0 0 760 300" role="img" aria-label="Outcomes: passes all leads to the demo then Phase 5; close to a mark leads to a second seed; detail wins but motion loses keeps E1b for big sprites and tries a longer run; LPC drops leads to lighter augmentation or accepting a small cost."></svg></div>
+    <figcaption>The same idea as the seed-2 branches you saw on 27 Nov: each outcome is decided now, so the morning after the run is a reading, not a debate.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="h11x">
+  <div class="eyebrow">Your call</div>
+  <h2 id="h11x">The five decisions, in one place</h2>
+  <div class="decide">
+    <div><span class="id">D1</span><b>Route by size</b><span>Sprites up to ~30 px stay on E1b, taller ones go to the 64 px model. (Section 4)</span></div>
+    <div><span class="id">D2</span><b>E1b's recipe, warm start from the existing 64 px model</b><span>Saves a night and adds the augmentation it never had. (Section 7)</span></div>
+    <div><span class="id">D3</span><b>One night, a second only if the seed rule asks</b><span>About 7.5 h of training plus 45 min of scoring. (Sections 7, 9)</span></div>
+    <div><span class="id">D4</span><b>Pass marks: beat shrink-then-E1b on big sprites, keep LPC</b><span>Frozen after the 30-minute baseline check, before the night. (Section 8)</span></div>
+    <div><span class="id">D5</span><b>Test on the big Lexlom, Foozle and Bumblebee sprites</b><span>Unseen by Phase 4, which trains on LPC only. (Section 8)</span></div>
+  </div>
+  <p class="muted">Plus one open question: in the browser, 64 px will probably take 250–400 ms for 8 frames. Is that fine with a progress note? (Section 6)</p>
+</section>
+
+<footer>
+  <span>Sources: <code>docs/research/phase4-design.md</code>, <code>phase2-design.md</code>, <code>e1b-eval.log</code>, decisions 0016 and 0018, and measurements on this Mac on 30 Nov 2026 (CPU only).</span>
+  <span>Art: Lexlom, "32 Free animated characters pack", public domain per the author. moviepix by Hoopakid.</span>
+</footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  var D = {"lpc_heights": {"45": 18, "46": 1, "47": 104, "48": 128, "49": 109, "50": 41, "51": 27, "52": 47, "53": 36, "54": 33, "55": 15, "56": 7, "57": 15, "58": 18, "59": 13, "60": 3}, "lpc_n": 615, "lpc_median": 49.0, "oos_heights": {"puny": [13, 19], "ninja": [14, 16], "knight": [22, 22], "ranger": [23, 23], "antifarea": [16, 17]}, "big_heights": {"lexlom": [29, 38, 26], "foozle": [28, 33, 9], "bumblebee": [44, 44, 2]}, "lex_mask_rows": ["0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000111110000000000000000000000000000", "0000000000000000000000000011111111111100000000000000000000000000", "0000000000000000000000001111111111111110000000000000000000000000", "0000000000000000000000011111111111111111000000000000000000000000", "0000000000000000000000011111111111111111000000000000000000000000", "0000000000000000000000111111111111111111000000000000000000000000", "0000000000000000000000111111111111111111100000000000000000000000", "0000000000000000000000111111111111111111100000000000000000000000", "0000000000000000000000111111111111111111110000000000000000000000", "0000000000000000000000111111111111111111110000000000000000000000", "0000000000000000000000011111111111111111110000000000000000000000", "0000000000000000000000011111111111111111110000000000000000000000", "0000000000000000000000011111111111111111110000000000000000000000", "0000000000000000000000011111111111111111100000000000000000000000", "0000000000000000000000001111111111111111000000000000000000000000", "0000000000000000000000001111111111111110000000000000000000000000", "0000000000000000000000000111111111111100000000000000000000000000", "0000000000000000000000000011111111111000000000000000000000000000", "0000000000000000000000000001111111110000000000000000000000000000", "0000000000000000000000000011111111111000000000000000000000000000", "0000000000000000000000000111111111111100000000000000000000000000", "0000000000000000000000000111111111111100000000000000000000000000", "0000000000000000000000001111111111111110000000000000000000000000", "0000000000000000000000001111111111111110000000000000000000000000", "0000000000000000000000011111111111111111000000000000000000000000", "0000000000000000000000011111111111111111000000000000000000000000", "0000000000000000000000111111111111111111100000000000000000000000", "0000000000000000000000111111111111111111100000000000000000000000", "0000000000000000000000111111111111111111100000000000000000000000", "0000000000000000000000011011111111111011000000000000000000000000", "0000000000000000000000000011111111111000000000000000000000000000", "0000000000000000000000000011111111111000000000000000000000000000", "0000000000000000000000000011111111111000000000000000000000000000", "0000000000000000000000000011111111111000000000000000000000000000", "0000000000000000000000000011111111111000000000000000000000000000", "0000000000000000000000000011111011111000000000000000000000000000", "0000000000000000000000000011111011111000000000000000000000000000", "0000000000000000000000000001110001110000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000", "0000000000000000000000000000000000000000000000000000000000000000"], "lex_opaque": 555, "lex_rgb": ["------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------000000000000000000000000000000------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------000000000000000000000000000000000000562819562819562819000000000000000000------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------000000000000000000562819562819562819562819562819562819562819562819562819562819562819000000------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------000000562819562819562819562819562819562819562819562819562819562819562819562819562819562819000000000000------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------000000562819562819562819562819562819562819562819562819562819562819562819562819562819562819562819000000------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------000000000000562819562819562819562819562819562819562819562819562819562819562819562819562819562819562819000000------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------000000562819562819562819562819562819562819562819562819562819562819562819562819562819562819562819562819562819000000------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------000000562819562819562819562819562819562819562819562819562819562819562819562819562819562819562819562819562819000000------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------0000005628195628195628195628195628195628195628195628190000000000000000000000000000005628195628195628195628193b1d12000000------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------0000000000003b1d12562819562819562819000000000000000000e3bb96e3bb96e3bb96e3bb960000000000005628195628195628193b1d12000000------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------0000003b1d123b1d12000000000000000000e3bb96ffdfc1ffdfc1ffdfc1ffdfc1ffdfc1e3bb960000005628195628195628193b1d12000000------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------0000003b1d12000000000000e3bb96e3bb96ffdfc1ffdfc1ffdfc1ffdfc1ffdfc1ffdfc1ffdfc10000005628195628193b1d123b1d12000000------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------000000000000e3bb96e3bb961b05001b05001b0500ffdfc1ffdfc1ffdfc11b05001b05001b0500e3bb960000000000003b1d12000000000000------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------000000000000e3bb961b0500e3bb96e3bb96e3bb96ffdfc1ffdfc1ffdfc1e3bb96e3bb96e3bb961b0500e3bb960000003b1d12000000------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------000000e3bb96ffdfc1ffdfc1ffffff000000ffdfc1ffdfc1ffdfc1000000ffffffffdfc1ffdfc1e3bb96000000000000------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------000000e3bb96ffdfc1ffdfc1ffffff000000ffdfc1ffdfc1ffdfc1000000ffffffffdfc1ffdfc1e3bb96000000------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------000000e3bb96ffdfc1e3bb96e3bb96ffdfc1ffdfc1ffdfc1e3bb96e3bb96ffdfc1e3bb96000000------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------000000e3bb96ffdfc1ffdfc13d180c3d180c3d180cffdfc1ffdfc1e3bb96000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------000000e3bb96e3bb96e3bb96e3bb96e3bb96e3bb96e3bb96000000------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------0000005e18010000000000000000000000000000000000000000005e1801000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------0000005e18019b26009b26009b26009b26009b26009b26009b26009b26009b26005e1801000000------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------0000009b26009b26009b26009b26009b26000000009b26009b26009b26009b26009b2600000000------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------0000009b26009b26009b26009b26009b26009b26005e18019b26009b26009b26009b26009b26009b2600000000------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------0000009b26005e18019b26009b26009b26009b26000000009b26009b26009b26009b26005e18019b2600000000------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------0000009b26009b26000000009b26009b26009b26009b26005e18019b26009b26009b26009b26000000009b26009b2600000000------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------0000009b26009b26000000009b26009b26009b26009b26000000009b26009b26009b26009b26000000009b26009b2600000000------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------000000ffdfc10000005e18010000009b26009b26009b26009b26009b26009b26009b26009b26009b26000000005e1801000000ffdfc1000000------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------000000ffdfc1ffdfc10000000000009b26009b26009b26009b26009b26009b26009b26009b26009b2600000000000000ffdfc1ffdfc1000000------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------000000ffdfc1ffdfc1000000000000000000000000000000000000000000000000000000000000000000000000000000ffdfc1ffdfc1000000------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------000000000000------0000009696966c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c969696000000------000000000000------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------0000009696969696966c6c6c6c6c6c0000006c6c6c6c6c6c969696969696000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------0000009696969696969696966c6c6c0000006c6c6c969696969696969696000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------0000009696969696969696966c6c6c0000006c6c6c969696969696969696000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------000000000000000000000000000000000000000000000000000000000000000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------000000292929292929292929292929000000292929292929292929292929000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------000000292929292929292929000000------000000292929292929292929000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------000000292929292929292929000000------000000292929292929292929000000------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------000000000000000000------------------000000000000000000------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------", "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"]};
+  var NS = "http://www.w3.org/2000/svg";
+  function el(parent, name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e); return e;
+  }
+  var tip = document.getElementById("tip");
+  function hover(node, msg) {
+    node.style.cursor = "default";
+    node.addEventListener("pointerenter", function () { tip.textContent = msg; tip.style.opacity = 1; });
+    node.addEventListener("pointermove", function (e) { tip.style.left = Math.min(e.clientX + 14, innerWidth - 270) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+    node.addEventListener("pointerleave", function () { tip.style.opacity = 0; });
+    var t = document.createElementNS(NS, "title"); t.textContent = msg; node.appendChild(t);
+  }
+  function arrowDefs(svg, id, cls) {
+    var defs = el(svg, "defs", {});
+    var m = el(defs, "marker", { id: id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" });
+    el(m, "path", { d: "M0 0L10 5L0 10z", "class": cls });
+  }
+
+  /* ---------- 2. copy mechanism ---------- */
+  (function () {
+    var svg = document.getElementById("copyfig");
+    arrowDefs(svg, "cA", "f-64"); arrowDefs(svg, "cB", "f-c");
+    // a tiny 10x14 figure: head, body, legs; 0 empty, 1 hair, 2 skin, 3 shirt, 4 legs
+    var ref = ["0001111000","0011111100","0012222100","0012222100","0001221000","0033333300","0333333330",
+               "0233333320","0033333300","0004444000","0004444000","0004004000","0004004000","0004004000"];
+    var frm = ["0001111000","0011111100","0012222100","0012222100","0001221000","0033333300","0333333330",
+               "0233333320","0033333300","0004444000","0044004400","0040000400","0440000440","0000000000"];
+    var col = { "1": "#5a3a22", "2": "#f0c8a0", "3": "#a7372a", "4": "#55606e" };
+    var C = 14, gx1 = 40, gx2 = 470, gy = 30;
+    function grid(x0, rows, label) {
+      el(svg, "rect", { x: x0 - 6, y: gy - 6, width: 10 * C + 12, height: 14 * C + 12, rx: 6, "class": "f-check" });
+      rows.forEach(function (r, y) { for (var x = 0; x < 10; x++) {
+        var v = r[x];
+        el(svg, "rect", { x: x0 + x * C, y: gy + y * C, width: C - 1, height: C - 1, rx: 1.5,
+          fill: v === "0" ? "none" : col[v], "class": v === "0" ? "" : "", stroke: v === "0" ? "var(--line)" : "none", "stroke-width": v === "0" ? .6 : 0 });
+      } });
+      el(svg, "text", { x: x0 + 5 * C, y: gy + 14 * C + 28, "text-anchor": "middle", "font-size": 13, "font-weight": 600 }, label);
+    }
+    grid(gx1, ref, "your sprite (reference)");
+    grid(gx2, frm, "frame 3 of the walk");
+    function cell(x0, x, y) { return [x0 + x * C + C / 2, gy + y * C + C / 2]; }
+    function link(fx, fy, rx, ry, bend, cls, mk) {
+      var a = cell(gx2, fx, fy), b = cell(gx1, rx, ry);
+      el(svg, "rect", { x: gx2 + fx * C - 1.5, y: gy + fy * C - 1.5, width: C + 2, height: C + 2, fill: "none", "class": cls === "f-64" ? "s-64" : "s-c", "stroke-width": 2, rx: 2 });
+      el(svg, "rect", { x: gx1 + rx * C - 1.5, y: gy + ry * C - 1.5, width: C + 2, height: C + 2, fill: "none", "class": cls === "f-64" ? "s-64" : "s-c", "stroke-width": 2, rx: 2 });
+      var mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) + bend;
+      el(svg, "path", { d: "M" + (a[0] - 8) + " " + a[1] + " Q" + mx + " " + my + " " + (b[0] + 9) + " " + b[1], fill: "none", "class": cls === "f-64" ? "s-64" : "s-c", "stroke-width": 1.8, "marker-end": "url(#" + mk + ")" });
+    }
+    link(1, 12, 4, 12, 40, "f-64", "cA");   // stepped-out foot copies the leg colour
+    link(2, 7, 2, 7, -70, "f-64", "cA");    // hand copies hand
+    link(5, 2, 5, 2, -120, "f-64", "cA");   // face copies face
+    // labels in the middle
+    var mid = 330;
+    el(svg, "text", { x: mid, y: 64, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, "class": "t-64" }, "copy this pixel's colour");
+    el(svg, "text", { x: mid, y: 240, "text-anchor": "middle", "font-size": 12, "class": "t-muted" }, "most pixels: copy · some: empty · rare: new colour");
+    // the "empty" choice
+    var e = cell(gx2, 5, 11);
+    el(svg, "text", { x: gx2 + 10 * C + 14, y: cell(gx2, 0, 13)[1] + 4, "font-size": 12, "class": "t-muted" }, "← empty row");
+  })();
+
+  /* ---------- 4. ruler ---------- */
+  (function () {
+    var svg = document.getElementById("ruler");
+    var L = 170, R = 690, top = 36, max = 64;
+    function X(h) { return L + (R - L) * h / max; }
+    var rows = [
+      ["Ninja Adventure", D.oos_heights.ninja, "dev"], ["Antifarea", D.oos_heights.antifarea, "dev"],
+      ["Puny (chibi)", D.oos_heights.puny, "dev"], ["NES Knight", D.oos_heights.knight, "dev"], ["NES Ranger", D.oos_heights.ranger, "dev"],
+      ["Foozle", D.big_heights.foozle, "E3 packs"], ["Lexlom", D.big_heights.lexlom, "E3 packs"],
+      ["Robocelot", [34, 34], "final"], ["Bumblebee 8-dir", D.big_heights.bumblebee, "E3 packs"], ["LPC at 64 px", [45, 60], "training"]
+    ];
+    var bh = 22, gap = 12, cut = 30.5;
+    var h = top + rows.length * (bh + gap) + 46;
+    // zones
+    el(svg, "rect", { x: X(0), y: top - 16, width: X(cut) - X(0), height: rows.length * (bh + gap) + 8, "class": "f-32s", rx: 6 });
+    el(svg, "rect", { x: X(cut), y: top - 16, width: X(62) - X(cut), height: rows.length * (bh + gap) + 8, "class": "f-64s", rx: 6 });
+    el(svg, "text", { x: X(cut / 2), y: top - 22, "text-anchor": "middle", "font-size": 12, "font-weight": 700, "class": "t-32" }, "E1b · 32 px");
+    el(svg, "text", { x: X((cut + 62) / 2), y: top - 22, "text-anchor": "middle", "font-size": 12, "font-weight": 700, "class": "t-64" }, "64 px model");
+    rows.forEach(function (r, i) {
+      var y = top + i * (bh + gap);
+      el(svg, "text", { x: L - 12, y: y + bh / 2 + 4, "text-anchor": "end", "font-size": 13 }, r[0]);
+      var lo = r[1][0] - 0.5, hi = r[1][1] + 0.5;
+      var g = el(svg, "g", {});
+      if (lo < cut && hi > cut) {
+        el(g, "rect", { x: X(lo), y: y, width: X(cut) - X(lo) - 1, height: bh, rx: 4, "class": "f-32" });
+        el(g, "rect", { x: X(cut) + 1, y: y, width: X(hi) - X(cut) - 1, height: bh, rx: 4, "class": "f-64" });
+      } else {
+        var cls = hi <= cut ? "f-32" : "f-64";
+        var rr = el(g, "rect", { x: X(lo), y: y, width: Math.max(6, X(hi) - X(lo)), height: bh, rx: 4, "class": cls });
+        if (r[2] === "final") { rr.setAttribute("fill-opacity", .25); rr.setAttribute("stroke", "var(--m64)"); rr.setAttribute("stroke-dasharray", "4 3"); rr.setAttribute("stroke-width", 1.5); }
+      }
+      el(g, "text", { x: X(hi) + 8, y: y + bh / 2 + 4, "font-size": 11.5, "class": "t-muted t-mono" },
+        (r[1][0] === r[1][1] ? r[1][0] : r[1][0] + "–" + r[1][1]) + " px" + (r[1][2] ? " · " + r[1][2] + " chars" : ""));
+      hover(g, r[0] + ": " + (r[1][0] === r[1][1] ? r[1][0] : r[1][0] + " to " + r[1][1]) + " px tall standing" + (r[2] === "final" ? " (approximate; final-test art, scored once)" : "") + ". Set: " + r[2] + ".");
+    });
+    var by = top + rows.length * (bh + gap) + 2;
+    el(svg, "line", { x1: X(0), y1: by, x2: X(64), y2: by, "class": "s-ink", "stroke-width": 1 });
+    for (var t = 0; t <= 64; t += 8) {
+      el(svg, "line", { x1: X(t), y1: by, x2: X(t), y2: by + 5, "class": "s-ink" });
+      el(svg, "text", { x: X(t), y: by + 19, "text-anchor": "middle", "font-size": 11.5, "class": "t-muted t-mono" }, t);
+    }
+    el(svg, "text", { x: X(32), y: by + 38, "text-anchor": "middle", "font-size": 12, "class": "t-muted" }, "standing height in pixels");
+    svg.setAttribute("viewBox", "0 0 760 " + (by + 48));
+  })();
+
+  /* ---------- 5. histogram ---------- */
+  (function () {
+    var svg = document.getElementById("hist");
+    var L = 50, R = 730, top = 40, bot = 200, max = 64;
+    function X(h) { return L + (R - L) * h / max; }
+    var hs = D.lpc_heights, peak = 0; for (var k in hs) peak = Math.max(peak, hs[k]);
+    function Y(v) { return bot - (bot - top) * v / peak; }
+    [0, 50, 100].forEach(function (v) { if (v <= peak) {
+      el(svg, "line", { x1: L, y1: Y(v), x2: R, y2: Y(v), "class": "grid" });
+      el(svg, "text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, "class": "t-muted t-mono" }, v);
+    } });
+    // augmentation bands
+    var bands = [[0.625, "×0.625"], [0.75, "×0.75"]];
+    bands.forEach(function (b, i) {
+      var lo = Math.round(45 * b[0]), hi = Math.round(60 * b[0]);
+      var y = 58 + i * 26;
+      el(svg, "rect", { x: X(lo - 0.5), y: y, width: X(hi + 0.5) - X(lo - 0.5), height: 20, rx: 4, "class": "f-64s" });
+      el(svg, "text", { x: X(lo - 0.5) - 6, y: y + 14, "text-anchor": "end", "font-size": 11.5, "class": "t-64", "font-weight": 600 }, "augmented " + b[1] + "  " + lo + "–" + hi + " px");
+    });
+    var bw = (R - L) / max;
+    for (var k2 in hs) {
+      var hgt = +k2, v = hs[k2];
+      var r = el(svg, "rect", { x: X(hgt - 0.5) + 1, y: Y(v), width: bw - 2, height: bot - Y(v), rx: 2, "class": "f-64" });
+      hover(r, hgt + " px tall: " + v + " of " + D.lpc_n + " LPC characters");
+    }
+    el(svg, "line", { x1: L, y1: bot, x2: R, y2: bot, "class": "s-ink" });
+    for (var t = 0; t <= 64; t += 8) {
+      el(svg, "text", { x: X(t), y: bot + 17, "text-anchor": "middle", "font-size": 11.5, "class": "t-muted t-mono" }, t);
+    }
+    el(svg, "text", { x: X(49), y: Y(hs[49] || 0) - 8, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600 }, "median 49");
+    // routed range bracket
+    var yb = bot + 40;
+    el(svg, "path", { d: "M" + X(31) + " " + (yb - 6) + " V" + yb + " H" + X(62) + " V" + (yb - 6), fill: "none", "class": "s-64", "stroke-width": 2 });
+    el(svg, "text", { x: X(46.5), y: yb + 18, "text-anchor": "middle", "font-size": 12.5, "font-weight": 600, "class": "t-64" }, "sprites routed to the 64 px model: 31–62 px");
+    el(svg, "text", { x: L, y: 24, "font-size": 11.5, "class": "t-muted" }, "characters");
+    svg.setAttribute("viewBox", "0 0 760 " + (yb + 30));
+  })();
+
+  /* ---------- 6. candidate grids ---------- */
+  (function () {
+    function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+    function draw(id, onlyOpaque) {
+      var c = document.getElementById(id), x = c.getContext("2d"), s = 5;
+      x.clearRect(0, 0, 320, 320); x.fillStyle = css("--paper"); x.fillRect(0, 0, 320, 320);
+      for (var y = 0; y < 64; y++) for (var i = 0; i < 64; i++) {
+        var hex = D.lex_rgb[y].substr(i * 6, 6), drawn = hex !== "------";
+        if (drawn) {
+          x.fillStyle = "#" + hex; x.fillRect(i * s, y * s, s, s);
+          if (onlyOpaque) { x.strokeStyle = css("--m64"); x.lineWidth = 1; x.strokeRect(i * s + .5, y * s + .5, s - 1, s - 1); }
+        } else if (!onlyOpaque) {
+          x.fillStyle = css("--cost"); x.globalAlpha = .55; x.fillRect(i * s + 1.5, y * s + 1.5, 2, 2); x.globalAlpha = 1;
+        } else {
+          x.fillStyle = css("--line"); x.fillRect(i * s + 2, y * s + 2, 1, 1);
+        }
+      }
+    }
+    function all() { draw("allc", false); draw("opq", true); }
+    all();
+    if (window.matchMedia) { var mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", all); }
+    new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  })();
+
+  /* ---------- 6. speed bars ---------- */
+  (function () {
+    var svg = document.getElementById("speed");
+    var L = 230, R = 700, top = 30, bh = 30, gap = 16, max = 420;
+    function X(v) { return L + (R - L) * v / max; }
+    var rows = [
+      ["32 px · E1b", "today, 4 threads", 0, 32, "f-32"],
+      ["64 px · today's export", "4 threads", 0, 237, "f-c"],
+      ["64 px · today's export", "2 threads", 0, 318, "f-c"],
+      ["64 px · drawn pixels only", "prototype, 4 threads", 0, 108, "f-64"],
+      ["64 px · in the browser", "estimate", 250, 400, "est"]
+    ];
+    var bottom = top + rows.length * (bh + gap);
+    for (var t = 0; t <= 400; t += 100) {
+      el(svg, "line", { x1: X(t), y1: top - 8, x2: X(t), y2: bottom - gap + 6, "class": "grid" });
+      el(svg, "text", { x: X(t), y: bottom + 8, "text-anchor": "middle", "font-size": 11.5, "class": "t-muted t-mono" }, t + (t === 400 ? " ms" : ""));
+    }
+    rows.forEach(function (r, i) {
+      var y = top + i * (bh + gap), g = el(svg, "g", {});
+      el(g, "text", { x: L - 14, y: y + 13, "text-anchor": "end", "font-size": 13, "font-weight": 600 }, r[0]);
+      el(g, "text", { x: L - 14, y: y + 28, "text-anchor": "end", "font-size": 11.5, "class": "t-muted" }, r[1]);
+      if (r[4] === "est") {
+        el(g, "rect", { x: X(r[2]), y: y + 2, width: X(r[3]) - X(r[2]), height: bh - 4, rx: 4, fill: "none", "class": "s-64", "stroke-width": 1.8, "stroke-dasharray": "5 4" });
+        el(g, "text", { x: X(r[3]) - 8, y: y + bh / 2 + 4, "text-anchor": "end", "font-size": 12, "font-weight": 600, "class": "t-64 t-mono" }, "250–400");
+      } else {
+        el(g, "rect", { x: L, y: y + 2, width: X(r[3]) - L, height: bh - 4, rx: 4, "class": r[4] });
+        el(g, "text", { x: X(r[3]) + 8, y: y + bh / 2 + 4, "font-size": 12.5, "font-weight": 600, "class": "t-mono" }, r[3] + " ms");
+      }
+      hover(g, r[0] + " (" + r[1] + "): " + (r[4] === "est" ? "about 250 to 400 ms, estimated" : r[3] + " ms for 8 frames, measured"));
+    });
+    el(svg, "line", { x1: X(200), y1: top - 14, x2: X(200), y2: bottom - gap + 8, stroke: "var(--bad)", "stroke-width": 2, "stroke-dasharray": "6 4" });
+    el(svg, "text", { x: X(200) + 6, y: top - 16, "font-size": 11.5, "font-weight": 600, "class": "t-bad" }, "200 ms target (native CPU)");
+    svg.setAttribute("viewBox", "0 0 760 " + (bottom + 20));
+  })();
+
+  /* ---------- 6. profile ---------- */
+  (function () {
+    var svg = document.getElementById("profile");
+    var L = 20, R = 740, y = 30, h = 40;
+    var parts = [["copy step over all 4,096 pixels", 80, "f-c"], ["U-Nets", 16, "f-32"], ["", 4, "f-check"]];
+    var x = L;
+    parts.forEach(function (p) {
+      var w = (R - L) * p[1] / 100, g = el(svg, "g", {});
+      el(g, "rect", { x: x, y: y, width: w - 2, height: h, rx: 4, "class": p[2] });
+      if (p[0]) el(g, "text", { x: x + 10, y: y + 25, "font-size": 13, "font-weight": 600, style: "fill:#fff" }, p[0] + " · " + p[1] + "%");
+      el(g, "text", { x: x + w / 2, y: y + h + 22, "text-anchor": "middle", "font-size": 11.5, "class": "t-muted t-mono" }, p[1] + "%");
+      hover(g, (p[0] || "everything else") + ": " + p[1] + "% of the 237 ms");
+      x += w;
+    });
+    el(svg, "text", { x: L, y: 18, "font-size": 11.5, "class": "t-muted" }, "share of the 237 ms (64 px, today's export, 4 threads)");
+  })();
+
+  /* ---------- 7. training budget ---------- */
+  (function () {
+    var svg = document.getElementById("budget");
+    var L = 200, R = 720, max = 700;
+    function X(v) { return L + (R - L) * v / max; }
+    var rows = [
+      { name: "E1b · 32 px", sub: "the model you use today", segs: [[640, "f-32", "640k"]] },
+      { name: "64 px model", sub: "existing + planned night", segs: [[144, "f-64", "144k first run"], [64, "f-64", "+64k"], [128, "plan", "+128k plan"]] }
+    ];
+    rows.forEach(function (r, i) {
+      var y = 34 + i * 74, x = L;
+      el(svg, "text", { x: L - 14, y: y + 18, "text-anchor": "end", "font-size": 13.5, "font-weight": 600 }, r.name);
+      el(svg, "text", { x: L - 14, y: y + 35, "text-anchor": "end", "font-size": 11.5, "class": "t-muted" }, r.sub);
+      r.segs.forEach(function (s, j) {
+        var w = X(s[0]) - L, g = el(svg, "g", {});
+        if (s[1] === "plan") el(g, "rect", { x: x, y: y, width: w - 2, height: 40, rx: 4, fill: "none", "class": "s-64", "stroke-width": 1.8, "stroke-dasharray": "5 4" });
+        else el(g, "rect", { x: x, y: y, width: w - 2, height: 40, rx: 4, "class": s[1], "fill-opacity": j === 1 ? .7 : 1 });
+        el(g, "text", { x: x + 8, y: y + 25, "font-size": 12, "font-weight": 600, style: s[1] === "plan" ? "" : "fill:#fff", "class": s[1] === "plan" ? "t-64" : "" }, s[2]);
+        hover(g, r.name + ": " + s[2] + " examples");
+        x += w;
+      });
+    });
+    var by = 34 + 2 * 74 - 14;
+    el(svg, "line", { x1: L, y1: by, x2: R, y2: by, "class": "s-ink" });
+    [0, 200, 400, 600].forEach(function (t) {
+      el(svg, "line", { x1: X(t), y1: by, x2: X(t), y2: by + 5, "class": "s-ink" });
+      el(svg, "text", { x: X(t), y: by + 19, "text-anchor": "middle", "font-size": 11.5, "class": "t-muted t-mono" }, t + "k");
+    });
+    el(svg, "text", { x: (L + R) / 2, y: by + 38, "text-anchor": "middle", "font-size": 12, "class": "t-muted" }, "training examples seen");
+  })();
+
+  /* ---------- 8. judging ---------- */
+  (function () {
+    var svg = document.getElementById("judge");
+    arrowDefs(svg, "j32", "f-32"); arrowDefs(svg, "j64", "f-64"); arrowDefs(svg, "jk", "s-none");
+    svg.querySelector("#jk path").setAttribute("fill", "currentColor");
+    function box(x, y, w, h, cls, t1, t2, white) {
+      el(svg, "rect", { x: x, y: y, width: w, height: h, rx: 8, "class": cls });
+      el(svg, "text", { x: x + w / 2, y: y + (t2 ? h / 2 - 2 : h / 2 + 5), "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, style: white ? "fill:#fff" : "" }, t1);
+      if (t2) el(svg, "text", { x: x + w / 2, y: y + h / 2 + 14, "text-anchor": "middle", "font-size": 11, style: white ? "fill:#fff;opacity:.9" : "", "class": white ? "" : "t-muted" }, t2);
+    }
+    function line(d, cls, mk, label, lx, ly) {
+      el(svg, "path", { d: d, fill: "none", "class": cls, "stroke-width": 2, "marker-end": "url(#" + mk + ")" });
+      if (label) el(svg, "text", { x: lx, y: ly, "font-size": 11, "class": "t-muted", "text-anchor": "middle" }, label);
+    }
+    box(20, 118, 120, 64, "f-check", "big sprite", "own size, unseen");
+    // path A
+    el(svg, "text", { x: 160, y: 36, "font-size": 12, "font-weight": 700, "class": "t-32", "letter-spacing": 1 }, "PATH A · TODAY");
+    line("M140 136 C160 136 160 74 178 74", "s-32", "j32");
+    box(182, 52, 96, 44, "f-32s", "shrink 2x", "");
+    line("M278 74 H306", "s-32", "j32");
+    box(310, 52, 100, 44, "f-32", "E1b", "32 px", true);
+    line("M410 74 H438", "s-32", "j32");
+    box(442, 52, 104, 44, "f-32s", "scale up 2x", "");
+    // path B
+    el(svg, "text", { x: 182, y: 258, "font-size": 12, "font-weight": 700, "class": "t-64", "letter-spacing": 1 }, "PATH B · PHASE 4");
+    line("M140 164 C160 164 160 214 178 214", "s-64", "j64");
+    box(182, 192, 364, 44, "f-64", "64 px model, at its own size", "", true);
+    // compare
+    box(612, 110, 128, 80, "f-paper", "compare", "with the artist's frames");
+    el(svg, "rect", { x: 612, y: 110, width: 128, height: 80, rx: 8, fill: "none", "class": "s-ink", "stroke-width": 1.2 });
+    line("M546 74 C580 74 580 132 608 132", "s-32", "j32", "frames A", 578, 92);
+    line("M546 214 C580 214 580 168 608 168", "s-64", "j64", "frames B", 578, 208);
+    el(svg, "text", { x: 676, y: 214, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600 }, "detail: B > A");
+    el(svg, "text", { x: 676, y: 231, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600 }, "motion: B ≥ A − 0.03");
+    el(svg, "text", { x: 676, y: 248, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600 }, "LPC: ≥ old 64 − 0.01");
+    el(svg, "text", { x: 380, y: 286, "text-anchor": "middle", "font-size": 12, "class": "t-muted" }, "about 32 designs (Lexlom, Foozle, Bumblebee) · drawn directions only · averaged per design");
+  })();
+
+  /* ---------- 9. plan ---------- */
+  (function () {
+    var svg = document.getElementById("plan");
+    var L = 210, steps = [
+      ["1 · build the pieces", "CPU · ~2 h", 210, 120, "f-32"],
+      ["2 · baseline checks", "GPU · 20–30 min", 334, 50, "f-c"],
+      ["you freeze the marks", "your go", 388, 60, "you"],
+      ["3 · Phase 4 night", "GPU · ~8 h", 452, 180, "f-64"],
+      ["4 · seed 2", "only if close · ~8 h", 636, 104, "maybe"],
+      ["5 · into the page", "CPU + browser · ~2 h", 636, 104, "f-32"]
+    ];
+    steps.forEach(function (s, i) {
+      var y = 24 + i * 48, g = el(svg, "g", {}), x = s[2], w = s[3];
+      el(g, "text", { x: L - 14, y: y + 16, "text-anchor": "end", "font-size": 13, "font-weight": 600 }, s[0]);
+      el(g, "text", { x: L - 14, y: y + 31, "text-anchor": "end", "font-size": 11.5, "class": "t-muted" }, s[1]);
+      el(g, "line", { x1: L, y1: y + 18, x2: 740, y2: y + 18, "class": "grid" });
+      if (s[4] === "you") el(g, "rect", { x: x, y: y + 4, width: w, height: 28, rx: 14, "class": "f-you s-you", "stroke-width": 1.5 });
+      else if (s[4] === "maybe") el(g, "rect", { x: x, y: y + 4, width: w, height: 28, rx: 4, fill: "none", "class": "s-64", "stroke-width": 1.8, "stroke-dasharray": "5 4" });
+      else el(g, "rect", { x: x, y: y + 4, width: w, height: 28, rx: 4, "class": s[4] });
+      if (s[4] === "you") el(g, "text", { x: x + w / 2, y: y + 22, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, "class": "t-you" }, "⏸ you");
+      if (i === 3) el(g, "text", { x: x + 10, y: y + 22, "font-size": 11.5, "font-weight": 600, style: "fill:#fff" }, "overnight");
+      if (i === 4) el(g, "text", { x: x + 10, y: y + 22, "font-size": 11.5, "font-weight": 600, "class": "t-64" }, "if needed");
+      hover(g, s[0] + ": " + s[1]);
+    });
+    el(svg, "text", { x: 452, y: 318, "font-size": 11.5, "class": "t-muted" }, "time → (not to scale; step 5 follows step 3, or step 4 if it runs)");
+  })();
+
+  /* ---------- 10. outcome tree ---------- */
+  (function () {
+    var svg = document.getElementById("tree");
+    arrowDefs(svg, "tk", "f-64");
+    el(svg, "rect", { x: 20, y: 120, width: 150, height: 60, rx: 8, "class": "f-64" });
+    el(svg, "text", { x: 95, y: 146, "text-anchor": "middle", "font-size": 13, "font-weight": 700, style: "fill:#fff" }, "morning after");
+    el(svg, "text", { x: 95, y: 163, "text-anchor": "middle", "font-size": 11.5, style: "fill:#fff;opacity:.9" }, "the night's scores");
+    var outs = [
+      ["Passes every mark", "routing goes into the demo → Phase 5", "t-good"],
+      ["Within 0.05 of a mark", "seed 2 decides (one more night)", "t-64"],
+      ["Detail wins, motion loses", "big sprites keep today's path; try a longer run", "t-bad"],
+      ["LPC accuracy drops", "lighter augmentation (0.15), or accept a small cost", "t-bad"]
+    ];
+    outs.forEach(function (o, i) {
+      var y = 22 + i * 70;
+      el(svg, "path", { d: "M170 150 C220 150 220 " + (y + 26) + " 268 " + (y + 26), fill: "none", "class": "s-64", "stroke-width": 1.8, "marker-end": "url(#tk)" });
+      el(svg, "rect", { x: 272, y: y, width: 468, height: 52, rx: 8, "class": "f-paper" });
+      el(svg, "rect", { x: 272, y: y, width: 468, height: 52, rx: 8, fill: "none", "class": "s-line", "stroke-width": 1.2 });
+      el(svg, "text", { x: 288, y: y + 22, "font-size": 13, "font-weight": 700, "class": o[2] }, o[0]);
+      el(svg, "text", { x: 288, y: y + 40, "font-size": 12, "class": "t-muted" }, o[1]);
+    });
+  })();
+})();
+</script>
+</body>
+</html>

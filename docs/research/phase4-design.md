@@ -41,6 +41,14 @@ validation examples, and it is 2.3x faster. In the browser, WASM was 2-4x slower
 estimated at **~250-400 ms for 8 frames** in the browser: over the 200 ms target, which is set for a native 4-core CPU
 (`README.md`), not for the browser.
 
+### A pack-reading bug found on 2026-11-30
+
+The Lexlom sheet (1516 px wide) is not one 32 px grid: after the 9th character of each row the sprites start at x=880,
+half a cell off. `scripts/build_packs32.py` reads one grid, so **lexlom-9 to lexlom-14 are cut across two cells**
+(found by checking which sprites touch their cell edge). E3 trained on these 6 of its 63 characters; its verdict
+stands (the seed-2 result shows its Puny drop is real), but the note belongs with the E3 record. Step 1 fixes the reader
+(second grid from x=880) before `dev64` is built, and the `dev64` count is redone after the fix.
+
 ### Two Phase 3 values that are 32-only
 
 - `actions.json` writes the pivot as `[S//2, S-2]`. That is right at 32 (16, 30) but wrong at 64: LPC feet sit on
@@ -113,7 +121,7 @@ back. If a later phase trains on these packs, a new dev set is needed.
 
 | # | Step | Machine | Time |
 |---|---|---|---|
-| 1 | Size-aware pivot and colour limit; opaque-keys export (with parity tests at 32 and 64); `dev64` build + its 32 px twin; scorer for the E1b-shrunk path | CPU only | ~2 h of my work, ~5 min of compute |
+| 1 | Fix the Lexlom sheet reader; size-aware pivot and colour limit; opaque-keys export (with parity tests at 32 and 64); `dev64` build + its 32 px twin; scorer for the E1b-shrunk path | CPU only | ~2 h of my work, ~5 min of compute |
 | 2 | Short GPU checks: baselines on `dev64` (E1b-shrunk, `copy_animator_64_sc`, still sprite), LPC 64 re-score, 200-step speed and memory probe of the run config. **Then freeze the marks with the owner.** | short GPU | ~20-30 min |
 | 3 | The Phase 4 run (seed 1) and automatic scoring | **overnight GPU, owner's go** | ~7.5 h + 45 min |
 | 4 | Only if mark 1 or 3 is close: seed 2 | overnight GPU, owner's go | ~8 h |
